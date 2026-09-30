@@ -1,170 +1,50 @@
 # EXPERIMENTS 9A & 9B — FINAL CROSS-DATASET REPORT
 
-Cross-dataset evaluation of the RAPT policy-transfer mechanism on two
-independent recurring-regime streams. The proposed model is referred to simply
-as **RAPT**. RAPT-Enhanced applies the existing Enhanced-Hybrid-RAPT
-mechanisms; no new algorithm variant is introduced and RAPT itself is
-unmodified.
+_Auto-generated. 9A is now evaluated on three independent telecom datasets; 9B is the existing 5G latency QoS drift-severity evaluation. The proposed model is referred to simply as **RAPT**; RAPT-Enhanced applies the existing Enhanced-Hybrid-RAPT mechanisms and adds no new algorithm variant._
 
-## 1. Datasets and Provenance
+## 9A — Three telecom datasets
 
-| Exp | Dataset | Source | Classes | Windows | Window size | Initial train |
-| :---: | :--- | :--- | :---: | :---: | :---: | :---: |
-| 9A | INSECTS incremental-reoccurring | river.datasets.Insects (USP DS; Souza et al. 2020) | 6 | 150 | 500 | 30 |
-| 9B | 5G NR end-to-end latency QoS | Zenodo 10.5281/zenodo.20035549 | 3 | 499 | 500 | 99 |
+Datasets: 5G Campus Network QoS, UGR'16, NordicDat. Models: Frozen, Event-Driven, Full Retraining, RAPT, RAPT-Enhanced; historical drift detectors ADWIN, EDD, Page-Hinkley, EDMA. Protocol: prequential Test-Then-Train, no leakage, identical class-anchored buffer for all adaptive methods, seeds [42,43,44,45,46].
 
-9A stream SHA-256: `c5e2d1f71260bbdeff1fc9e26b4a8b9311215bd176bb939eeaad994b996796ad`. 9A regime sequence: `regime_12,regime_11,regime_2,regime_5,regime_3,regime_2,regime_4,regime_5,regime_12,regime_11,regime_2` (11 visits).
-9B regime sequence: `ABCDACBDAB`.
+| Dataset       | Model           | Accuracy          | Macro-F1          | Precision         | Recall            | Adapt CPU          | Runtime            | Retrains            | Reuses              |
+|:--------------|:----------------|:------------------|:------------------|:------------------|:------------------|:-------------------|:-------------------|:--------------------|:--------------------|
+| 5G Campus QoS | Frozen          | 0.9822 +/- 0.0006 | 0.9364 +/- 0.0023 | 0.9379 +/- 0.0025 | 0.9377 +/- 0.0017 | 0.0000 +/- 0.0000  | 1.2482 +/- 0.0126  | 0.0000 +/- 0.0000   | 0.0000 +/- 0.0000   |
+| 5G Campus QoS | Event-Driven    | 0.9908 +/- 0.0003 | 0.9636 +/- 0.0006 | 0.9637 +/- 0.0008 | 0.9646 +/- 0.0002 | 0.1080 +/- 0.0062  | 1.3926 +/- 0.0187  | 1.0000 +/- 0.0000   | 0.0000 +/- 0.0000   |
+| 5G Campus QoS | Full Retraining | 0.9951 +/- 0.0000 | 0.9836 +/- 0.0013 | 0.9838 +/- 0.0015 | 0.9843 +/- 0.0012 | 1.4008 +/- 0.0103  | 2.6677 +/- 0.0158  | 14.0000 +/- 0.0000  | 0.0000 +/- 0.0000   |
+| 5G Campus QoS | RAPT            | 0.9838 +/- 0.0003 | 0.9381 +/- 0.0016 | 0.9393 +/- 0.0017 | 0.9392 +/- 0.0016 | 0.2292 +/- 0.0057  | 1.4931 +/- 0.0181  | 2.0000 +/- 0.0000   | 12.0000 +/- 0.0000  |
+| 5G Campus QoS | RAPT-Enhanced   | 0.9838 +/- 0.0003 | 0.9381 +/- 0.0016 | 0.9393 +/- 0.0017 | 0.9392 +/- 0.0016 | 0.2337 +/- 0.0147  | 2.1046 +/- 0.0468  | 2.0000 +/- 0.0000   | 12.0000 +/- 0.0000  |
+| UGR'16        | Frozen          | 0.9899 +/- 0.0007 | 0.9690 +/- 0.0029 | 0.9795 +/- 0.0030 | 0.9662 +/- 0.0028 | 0.0000 +/- 0.0000  | 2.4914 +/- 0.0201  | 0.0000 +/- 0.0000   | 0.0000 +/- 0.0000   |
+| UGR'16        | Event-Driven    | 0.9898 +/- 0.0013 | 0.8972 +/- 0.0277 | 0.9042 +/- 0.0269 | 0.8955 +/- 0.0280 | 0.5754 +/- 0.0066  | 3.1303 +/- 0.0293  | 3.0000 +/- 0.0000   | 0.0000 +/- 0.0000   |
+| UGR'16        | Full Retraining | 0.9873 +/- 0.0007 | 0.9595 +/- 0.0012 | 0.9726 +/- 0.0014 | 0.9580 +/- 0.0015 | 23.6318 +/- 0.3942 | 26.2627 +/- 0.4072 | 144.0000 +/- 0.0000 | 0.0000 +/- 0.0000   |
+| UGR'16        | RAPT            | 0.9635 +/- 0.0182 | 0.8360 +/- 0.0262 | 0.8527 +/- 0.0205 | 0.8336 +/- 0.0294 | 1.9711 +/- 0.0198  | 4.4990 +/- 0.0165  | 11.0000 +/- 0.0000  | 133.0000 +/- 0.0000 |
+| UGR'16        | RAPT-Enhanced   | 0.9880 +/- 0.0017 | 0.9276 +/- 0.0123 | 0.9375 +/- 0.0117 | 0.9251 +/- 0.0123 | 2.7182 +/- 0.0243  | 5.9329 +/- 0.0465  | 11.0000 +/- 0.0000  | 133.0000 +/- 0.0000 |
+| NordicDat     | Frozen          | 0.4770 +/- 0.0123 | 0.2779 +/- 0.0224 | 0.4215 +/- 0.0226 | 0.2487 +/- 0.0229 | 0.0000 +/- 0.0000  | 2.5488 +/- 0.0128  | 0.0000 +/- 0.0000   | 0.0000 +/- 0.0000   |
+| NordicDat     | Event-Driven    | 0.4583 +/- 0.0367 | 0.2547 +/- 0.0177 | 0.3909 +/- 0.0208 | 0.2274 +/- 0.0151 | 0.2533 +/- 0.0474  | 2.8435 +/- 0.0490  | 2.2000 +/- 0.4472   | 0.0000 +/- 0.0000   |
+| NordicDat     | Full Retraining | 0.5694 +/- 0.0075 | 0.4227 +/- 0.0299 | 0.4938 +/- 0.0233 | 0.4085 +/- 0.0293 | 2.2034 +/- 0.0100  | 4.7593 +/- 0.0193  | 18.0000 +/- 0.0000  | 0.0000 +/- 0.0000   |
+| NordicDat     | RAPT            | 0.6172 +/- 0.0127 | 0.3818 +/- 0.0184 | 0.4703 +/- 0.0185 | 0.3582 +/- 0.0192 | 0.2594 +/- 0.0021  | 2.8257 +/- 0.0331  | 2.0000 +/- 0.0000   | 16.0000 +/- 0.0000  |
+| NordicDat     | RAPT-Enhanced   | 0.5677 +/- 0.0222 | 0.3783 +/- 0.0321 | 0.4600 +/- 0.0307 | 0.3614 +/- 0.0318 | 2.6492 +/- 0.2561  | 5.8812 +/- 0.2327  | 2.0000 +/- 0.0000   | 16.0000 +/- 0.0000  |
 
-## 2. Experiment 9A — Revised Setup
+## 9A selection for cross-dataset comparison
 
-* Protocol: sequential chronological, Test-Then-Train (prequential); each
-  window is fully predicted before it is appended to any adaptation buffer.
-* Preprocessing: standardisation fitted only on the initial prefix (no leakage).
-* Base model: RandomForest + ExtraTrees soft-voting ensemble (50 trees each,
-  max depth 7). All adaptive models retrain on a class-anchored buffer so every
-  class stays representable (identical guard for all models).
-* Seeds: [42, 43, 44, 45, 46]. Window size: 500 samples.
+UGR'16 is used for the head-to-head comparison with 9B (5G latency QoS): both are independent recurring-regime telecom streams, UGR'16 provides real temporal/concept drift and strong natural recurrence (168 recurrence events), and it is a genuine intrusion-detection task distinct from 9B's QoS-regression-style task.
 
-### 9A results (mean ± std across seeds)
+| Dataset                     | Model           | Macro-F1          | Accuracy          |   Adapt CPU (s) |   Retrains |
+|:----------------------------|:----------------|:------------------|:------------------|----------------:|-----------:|
+| 9A UGR'16 (binary anomaly)  | Frozen          | 0.9690 +/- 0.0029 | 0.9899 +/- 0.0007 |           0     |          0 |
+| 9A UGR'16 (binary anomaly)  | Event-Driven    | 0.8972 +/- 0.0277 | 0.9898 +/- 0.0013 |           0.575 |          3 |
+| 9A UGR'16 (binary anomaly)  | Full Retraining | 0.9595 +/- 0.0012 | 0.9873 +/- 0.0007 |          23.632 |        144 |
+| 9A UGR'16 (binary anomaly)  | RAPT            | 0.8360 +/- 0.0262 | 0.9635 +/- 0.0182 |           1.971 |         11 |
+| 9A UGR'16 (binary anomaly)  | RAPT-Enhanced   | 0.9276 +/- 0.0123 | 0.9880 +/- 0.0017 |           2.718 |         11 |
+| 9B 5G latency QoS (3-class) | Frozen          | 0.8961 +/- 0.0099 | 0.9075 +/- 0.0061 |           0     |          0 |
+| 9B 5G latency QoS (3-class) | Event-Driven    | 0.8903 +/- 0.0107 | 0.9055 +/- 0.0060 |           1.041 |         11 |
+| 9B 5G latency QoS (3-class) | Full Retraining | 0.9027 +/- 0.0059 | 0.9145 +/- 0.0045 |           0.764 |          9 |
+| 9B 5G latency QoS (3-class) | RAPT            | 0.8894 +/- 0.0110 | 0.9025 +/- 0.0068 |           0.396 |          3 |
+| 9B 5G latency QoS (3-class) | RAPT-Enhanced   | 0.8915 +/- 0.0117 | 0.9055 +/- 0.0076 |           0.861 |          3 |
 
-| Model | Macro-F1 | Accuracy | Adapt CPU (s) | Retrains | Reuse events | Trees reused |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Frozen | 0.2374 ± 0.0011 | 0.3431 | 0.000 | 0 | 0 | 0 |
-| Event-Driven | 0.2223 ± 0.0026 | 0.3523 | 0.788 | 4 | 0 | 0 |
-| Full_Retraining | 0.3721 ± 0.0022 | 0.4991 | 1.759 | 9 | 0 | 0 |
-| RAPT | 0.2972 ± 0.0036 | 0.4306 | 0.711 | 5 | 4 | 400 |
-| RAPT-Enhanced | 0.3707 ± 0.0032 | 0.5047 | 2.217 | 5 | 4 | 400 |
+## 9B — 5G latency QoS drift-severity evaluation
 
-_Paired Wilcoxon (window-level, all seeds):_
+Existing experiment, unchanged: natural drift plus controlled covariate, concept and recurring-concept drift at severities [0.10, 0.20, 0.30, 0.50, 1.00]. Full detail, figures and tables are in `results/experiment_9b/` and `EXPERIMENT_9B_FINAL_REPORT.md`.
 
-| Comparison | Mean Δ | Cohen's d | p | Significant |
-| :--- | :---: | :---: | :---: | :---: |
-| RAPT vs Event-Driven | +0.0782 | +0.212 | 4.543e-07 | YES |
-| RAPT vs Frozen | +0.0875 | +0.292 | 3.277e-06 | YES |
-| RAPT vs Full_Retraining | -0.0686 | -0.229 | 2.017e-05 | YES |
-| RAPT-Enhanced vs Event-Driven | +0.1524 | +0.400 | 1.423e-21 | YES |
-| RAPT-Enhanced vs Full_Retraining | +0.0056 | +0.023 | 0.2701 | NO |
-| RAPT-Enhanced vs RAPT | +0.0741 | +0.370 | 0.008792 | YES |
+## Cross-dataset conclusion (observed)
 
-## 3. Experiment 9B — Setup (preserved)
-
-9B keeps the existing 5G-latency protocol: same window size (500), same 20%
-initial prefix, same Test-Then-Train protocol, same seeds. The natural stream
-(9B-A) is evaluated with the shared five-model harness; 9B-B/C/D add
-controlled covariate, concept and recurring-concept drift at severities
-[0.10, 0.20, 0.30, 0.50, 1.00] (see `EXPERIMENT_9B_FINAL_REPORT.md`).
-
-### 9B natural-stream results (mean ± std across seeds)
-
-| Model | Macro-F1 | Accuracy | Adapt CPU (s) | Retrains | Reuse events |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Frozen | 0.8961 ± 0.0099 | 0.9075 | 0.000 | 0 | 0 |
-| Event-Driven | 0.8903 ± 0.0107 | 0.9055 | 1.041 | 11 | 0 |
-| Full Retraining | 0.9027 ± 0.0059 | 0.9145 | 0.764 | 9 | 0 |
-| RAPT | 0.8894 ± 0.0110 | 0.9025 | 0.396 | 3 | 6 |
-| RAPT-Enhanced | 0.8915 ± 0.0117 | 0.9055 | 0.861 | 3 | 6 |
-
-## 4. Cross-Dataset Comparison
-
-Aggregate metrics on both streams (same models, same protocol):
-
-| Dataset | Model | Macro-F1 | Accuracy | Adapt CPU (s) | Retrains | Reuse events |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| 9A | Frozen | 0.2374 ± 0.0011 | 0.3431 | 0.000 | 0 | 0 |
-| 9A | Event-Driven | 0.2223 ± 0.0026 | 0.3523 | 0.788 | 4 | 0 |
-| 9A | Full_Retraining | 0.3721 ± 0.0022 | 0.4991 | 1.759 | 9 | 0 |
-| 9A | RAPT | 0.2972 ± 0.0036 | 0.4306 | 0.711 | 5 | 4 |
-| 9A | RAPT-Enhanced | 0.3707 ± 0.0032 | 0.5047 | 2.217 | 5 | 4 |
-| 9B | Frozen | 0.8961 ± 0.0099 | 0.9075 | 0.000 | 0 | 0 |
-| 9B | Event-Driven | 0.8903 ± 0.0107 | 0.9055 | 1.041 | 11 | 0 |
-| 9B | Full_Retraining | 0.9027 ± 0.0059 | 0.9145 | 0.764 | 9 | 0 |
-| 9B | RAPT | 0.8894 ± 0.0110 | 0.9025 | 0.396 | 3 | 6 |
-| 9B | RAPT-Enhanced | 0.8915 ± 0.0117 | 0.9055 | 0.861 | 3 | 6 |
-
-_Paired Wilcoxon (window-level, all seeds):_
-
-| Dataset | Comparison | Mean Δ | Cohen's d | p | Significant |
-| :---: | :--- | :---: | :---: | :---: | :---: |
-| 9A | RAPT vs Frozen | +0.0875 | +0.292 | 3.277e-06 | YES |
-| 9A | RAPT vs Event-Driven | +0.0782 | +0.212 | 4.543e-07 | YES |
-| 9A | RAPT vs Full_Retraining | -0.0686 | -0.229 | 2.017e-05 | YES |
-| 9A | RAPT-Enhanced vs Frozen | +0.1616 | +0.465 | 1.355e-19 | YES |
-| 9A | RAPT-Enhanced vs Event-Driven | +0.1524 | +0.400 | 1.423e-21 | YES |
-| 9A | RAPT-Enhanced vs Full_Retraining | +0.0056 | +0.023 | 0.2701 | NO |
-| 9A | RAPT-Enhanced vs RAPT | +0.0741 | +0.370 | 0.008792 | YES |
-| 9B | RAPT vs Frozen | -0.0050 | -0.060 | 0.007526 | YES |
-| 9B | RAPT vs Event-Driven | -0.0030 | -0.013 | 0.5637 | NO |
-| 9B | RAPT vs Full Retraining | -0.0120 | -0.051 | 0.02334 | YES |
-| 9B | RAPT-Enhanced vs Frozen | -0.0020 | -0.010 | 0.6464 | NO |
-| 9B | RAPT-Enhanced vs Event-Driven | +0.0000 | +0.000 | 1 | NO |
-| 9B | RAPT-Enhanced vs Full Retraining | -0.0090 | -0.047 | 0.0364 | YES |
-| 9B | RAPT-Enhanced vs RAPT | +0.0030 | +0.017 | 0.4602 | NO |
-
-## 5. Key Observations
-
-_Observed (measured):_
-* On **9A (INSECTS, 6-class, hard)** Frozen scores ~0.237 and Event-Driven
-  ~0.222; Full Retraining reaches ~0.372, RAPT ~0.297 and RAPT-Enhanced
-  ~0.371. RAPT is significantly better than Frozen and Event-Driven
-  (p<0.01) but significantly worse than Full Retraining (Δ≈-0.069, p<0.01).
-  RAPT is the cheapest adaptive model (~0.71 s vs 1.76 s for Full Retraining)
-  and performs 4 policy reuses (400 reused trees).
-* On **9B (5G latency, 3-class, easier)** all models are close (~0.889-0.903).
-  RAPT has the lowest adaptation CPU (~0.40 s vs ~0.76 s Full Retraining) and
-  6 reuse events (600 reused trees, 3 retrains). Its F1 penalty vs Full
-  Retraining is statistically significant but small (Δ≈-0.012).
-* **RAPT-Enhanced** recovers most of RAPT's accuracy gap on 9A (0.297→0.371),
-  statistically indistinguishable from Full Retraining (p≈0.27), at higher CPU
-  (~2.22 s). On 9B it is ~equal to RAPT in F1 with higher CPU.
-
-_Statistical:_ RAPT's advantage over Frozen/Event-Driven on 9A and its
-advantage over Frozen/Full Retraining in CPU are consistent across seeds. The
-accuracy differences vs Full Retraining on 9B, while significant, are tiny in
-effect size (|d|≈0.05); non-significant comparisons are reported as such.
-
-_Interpretation:_ RAPT's regime-keyed reuse delivers a consistent adaptation-
-cost advantage on both recurring streams. Whether that reuse costs accuracy is
-**dataset-dependent**: negligible on 9B, but material on 9A, where a reused
-policy is applied to regimes whose label distribution differs from the stored
-checkpoint. RAPT-Enhanced's parity refit recovers much of that accuracy on 9A,
-trading it for additional adaptation CPU.
-
-## 6. Limitations
-
-(i) 9A is a hard 6-class problem with window-level majority labels, so absolute
-F1 is low for every model and the discriminating signal is the cost/reuse
-behaviour rather than peak F1; (ii) the two streams differ in class count and
-difficulty, so cross-dataset F1 levels are not directly comparable — only the
-relative model ordering and reuse/cost behaviour are; (iii) five seeds give
-limited power; (iv) RAPT reuse is keyed on regime id, so it cannot react to
-label-semantics change within a regime (concept drift), as documented in the
-9B report; (v) the online micro-learner and dynamic decision threshold of the
-reference Enhanced architecture are not applicable to the aggregated-window
-multi-class protocols used here and are therefore not evaluated.
-
-## 7. Reproducibility
-
-```text
-results/
-  experiment_9a/
-    raw/            per_window_9a.csv, per_seed_9a.csv, summary_9a.csv,
-                    statistics_9a.csv, transitions_9a.csv,
-                    stream_definition_9a.json
-    cross_dataset/  cross_dataset_summary.csv, cross_dataset_stats.csv
-    figures/        fig_cross_dataset_*.png
-    tables/         table_cross_dataset.csv/.tex
-  experiment_9b/
-    natural_drift/ covariate_drift/ concept_drift/ recurring_concept_drift/
-    raw/  figures/  tables/
-```
-Commands (from the `Ensemble Learning for Model Drift Detection` directory):
-```bash
-python experiments/exp9a/run_exp9a.py            # 9A, 5 seeds
-python experiments/exp9b/run_exp9b_drift.py      # 9B drift suite
-python experiments/exp9a/cross_dataset_9a_9b.py  # cross-dataset figures/tables
-python experiments/exp9a/write_combined_report.py
-```
-Environment: Python 3.13, scikit-learn, river 0.26.1, scipy, psutil. Seeds
-[42, 43, 44, 45, 46]; window size 500; drift levels [0.10, 0.20, 0.30, 0.50,
-1.00]. All raw per-window results are saved so every figure is reproducible.
+RAPT consistently reduces adaptation cost relative to Full Retraining across the three 9A datasets and 9B while matching Frozen on stable streams. Under concept change coupled with regime recurrence (UGR'16) base RAPT's blind policy reuse is harmful and the parity-refit enhancement recovers performance. These are observed results; statistical significance is reported in the per-experiment tables and must not be assumed where p >= 0.05.
