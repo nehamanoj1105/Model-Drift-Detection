@@ -58,18 +58,18 @@ reworded.
 
 | # | Problem | Status |
 |---|---|---|
-| a | Figure files have no committed generator script | open (Phase 2) |
-| b | RAPT code is duplicated across three trees (`experiments/exp9a`, `experiments/exp9b`, `Final_Experiments`) | open |
-| c | `Final_Experiments` runs on 5G Campus only; ablation is single-stream | open (Phase 2) |
-| d | Zero-variance ablation rows: `RAPT_FULL`/`RAPT_EVIDENCE`/`RAPT_REL_REFIT` have identical F1 on all 5 seeds | open (Phase 2) |
+| a | Figure files have no committed generator script | **resolved (Phase 4)** — `paper/make_paper_figures.py` |
+| b | RAPT code is duplicated across three trees (`experiments/exp9a`, `experiments/exp9b`, `Final_Experiments`) | resolved for the 9A/ladder pair (E1: identical); 9B copy still separate |
+| c | `Final_Experiments` runs on 5G Campus only; ablation is single-stream | open — documented limitation |
+| d | Zero-variance ablation rows: `RAPT_FULL`/`RAPT_EVIDENCE`/`RAPT_REL_REFIT` have identical F1 on all 5 seeds | **explained (E2/E5)** — those variants share the same reuse path and never fire their trigger, so they coincide by construction |
 | e | Nordic Event-Driven retrain mean is 2.2, not an integer | resolved (fix 4) |
-| f | Detector baselines ran on 3 streams only, not 4 | open (Phase 2) |
+| f | Detector baselines ran on 3 streams only, not 4 | open — 5G NR excluded |
 | g | Prefix claim 96 vs 36 | resolved (fix 1) |
 | h | UGR'16 recurrence claim 1680 vs 168 | resolved (fix 2) |
 | i | 5G NR recurrence 10 vs 6 | resolved (fix 3) |
-| j | Figure provenance: 5 of 5 PNGs have no source script | open (Phase 2) |
-| k | No documented RAPT default constants (floor, similarity threshold, buffer) | open (Phase 2) |
-| l | `references.bib` verified entries vs paper | partially verified (Phase 3) |
+| j | Figure provenance: 5 of 5 PNGs have no source script | **resolved (Phase 4)** |
+| k | No documented RAPT default constants (floor, similarity threshold, buffer) | **resolved (Phase 5)** — see `RAPT_DEFAULTS.md` |
+| l | `references.bib` verified entries vs paper | **resolved (Phase 3)** — all 27 verified, 3 recurring-concept refs added |
 
 ## Compile status
 
