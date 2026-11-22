@@ -53,7 +53,7 @@ except ImportError:
     )
 
 # Reference experiment4 for exact resource monitor (appended, not prepended)
-exp4_dir = os.path.abspath(os.path.join(_rapt_dir, '..', '..', 'experiment4'))
+exp4_dir = os.path.abspath(os.path.join(_rapt_dir, '..', '..', 'stage2_ton_iot_benchmarks', 'experiment4'))
 if exp4_dir not in sys.path:
     sys.path.append(exp4_dir)
 

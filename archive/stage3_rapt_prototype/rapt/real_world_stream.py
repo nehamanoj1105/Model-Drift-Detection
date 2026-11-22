@@ -25,7 +25,7 @@ from sklearn.preprocessing import StandardScaler
 
 # Locate dataset path robustly
 _this_dir = os.path.dirname(os.path.abspath(__file__))
-_project_root = os.path.abspath(os.path.join(_this_dir, '..', '..'))
+_project_root = os.path.abspath(os.path.join(_this_dir, '..', '..', 'stage2_ton_iot_benchmarks'))
 DATA_FILE = os.path.join(
     _project_root, 'data', 'ton_iot', 'Train_Test_datasets', 'Train_Test_IoT_dataset', 'Train_Test_IoT_Weather.csv'
 )
