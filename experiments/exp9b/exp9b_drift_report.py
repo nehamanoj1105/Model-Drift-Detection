@@ -443,7 +443,7 @@ def write_report(natural, cov_agg, cov_agg_rec, con_agg, con_agg_rec,
 
     # 16. Reproducibility
     A("## 16. Reproducibility Information")
-    A("Run from the `Ensemble Learning for Model Drift Detection` directory. The 9B")
+    A("Run from the repository root. The 9B")
     A("drift-severity suite is part of the single paper entry point, so one execution of")
     A("`run_all.py` regenerates every 9B number, table, figure and this report:\n")
     A("```bash")

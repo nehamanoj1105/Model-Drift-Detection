@@ -13,7 +13,7 @@ import urllib.request
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 BIB = os.path.join(ROOT, "paper", "references.bib")
 
-UA = "RAPT-bibcheck/1.0 (mailto:openhands@all-hands.dev)"
+UA = "RAPT-bibcheck/1.0 (bibliography DOI verification script)"
 entries = re.findall(r"@\w+\{([^,]+),(.*?)\n\}", open(BIB).read(), re.S)
 
 

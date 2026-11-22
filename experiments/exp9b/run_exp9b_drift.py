@@ -13,7 +13,7 @@ same window size, the same seeds [42,43,44,45,46], and the same four models.
 
 The RAPT algorithm is NOT modified anywhere in this file.
 
-Run from the "Ensemble Learning for Model Drift Detection" directory:
+Run from the repository root:
     python experiments/exp9b/run_exp9b_drift.py
 """
 

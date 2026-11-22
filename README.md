@@ -1,104 +1,215 @@
-# Ensemble Learning for Model Drift Detection & Adaptive Ensembles
+# Regime-Aware Policy Transfer (RAPT)
 
-This repository hosts a progressive research program investigating model drift detection, adaptive ensemble architectures, and multi-armed bandit model selection in streaming mobile telemetry networks.
+Code, data pipeline, results and manuscripts for the paper
 
-## Repository Layout
+> **Regime-Aware Policy Transfer for Computationally Efficient Adaptation under
+> Network Data Drift** (IEEE conference format, `Paper_Final/manuscript.tex`)
+
+Machine-learning models deployed on network telemetry degrade when operating
+conditions change. The usual response is to retrain, which pays the full cost of
+rebuilding the model every time. **RAPT** asks whether a policy learned for an
+earlier operating regime can be *reused* when that regime recurs instead of being
+rebuilt. It keeps one ensemble policy per regime, retrieves it on recurrence, and
+refreshes it when monitoring shows that the stored policy no longer fits.
+
+RAPT is the methodology proposed in this repository. Everything else here is a
+baseline, an ablation, or an earlier research stage that led to it (see
+[`archive/`](archive/README.md)).
+
+---
+
+## Key findings
+
+All numbers below come from the single final run in
+`results/paper_final_run/final/` (seeds 42–46, mean over seeds). They are produced
+by `final/run_all.py` and checked by the validators in `audit/`.
+
+**Macro-F1 / adaptation CPU (s)** (`table_primary.csv`)
+
+| Model | 5G Campus | UGR'16 | NordicDat | 5G NR Lat. |
+|---|---|---|---|---|
+| Frozen | 0.937 / 0.00 | 0.969 / 0.00 | 0.304 / 0.00 | 0.905 / 0.00 |
+| Event-Driven | 0.961 / 0.11 | 0.910 / 0.65 | 0.274 / 0.22 | 0.858 / 1.10 |
+| Full Retraining | 0.974 / 1.24 | 0.959 / 23.25 | 0.476 / 2.14 | 0.859 / 0.60 |
+| **RAPT** | 0.940 / 0.25 | 0.850 / 2.66 | 0.398 / 0.31 | 0.794 / 0.28 |
+| RAPT-Enhanced | 0.940 / 0.25 | 0.899 / 3.19 | 0.464 / 1.39 | 0.845 / 0.59 |
+
+1. **Reuse is cheap.** RAPT cuts adaptation CPU relative to Full Retraining by
+   79.8% (5G Campus), 88.6% (UGR'16), 85.5% (NordicDat) and 52.7% (5G NR), with
+   narrow 95% CIs (`cost_savings.csv`). On UGR'16 it replaces 143 retrains with
+   11 retrains and 132 reuses.
+2. **Reuse is not free in accuracy.** RAPT scores lower macro-F1 than Full
+   Retraining on all four streams (gaps of 0.034, 0.109, 0.079 and 0.064).
+   Against Frozen it is within about ±0.003 on 5G Campus, better on NordicDat
+   (+0.094), and worse on UGR'16 and 5G NR.
+3. **Blind reuse can be harmful.** On UGR'16, regimes recur while their label
+   relationship does not, so a retrieved policy is stale. RAPT-Enhanced recovers
+   most of the loss (0.850 → 0.899). The recovery comes from the larger
+   novelty-refit buffer (500 → 1500 rows), **not** from the parity trigger, which
+   fires zero times at its default threshold (`novelty_attribution.csv`,
+   `parity_ablation.csv`).
+4. **A cost-aware refresh can match retraining.** On the 5G Campus ablation
+   stream, RAPT-Cheap (periodic refresh, 20 trees on 300 rows) reaches 0.972 vs.
+   0.974 for Full Retraining (Δ = −0.0022, p = 0.44) at about 23% lower adaptation
+   CPU (`table_ablation.csv`). This advantage is stream-specific: on 5G NR, where
+   one row is one window, the periodic refresh fires far more often and RAPT-Cheap
+   costs more than Full Retraining.
+5. **Two mechanisms were rejected on measured evidence.**
+   - A *relative-degradation* trigger cannot detect a policy that was always
+     poor, because its reference decays toward the poor level.
+   - The *incremental* learner (RAPT-Incremental) is dominated on accuracy and
+     cost on 5G Campus (0.716 macro-F1).
+6. **Controlled drift on 5G NR (Experiment 9B,
+   [`EXPERIMENT_9B_FINAL_REPORT.md`](EXPERIMENT_9B_FINAL_REPORT.md)).**
+   - **Covariate drift:** RAPT tracks Full Retraining.
+   - **Concept drift without a regime change:** the boundary-only 9B controller
+     never fires, so it equals Frozen. Recovery is censored for every model.
+   - **Recurring concept drift (A→B→A′):** RAPT reuses the stale A policy and
+     gains nothing over Frozen. This is the central limitation: a regime key
+     cannot tell A from A′.
+
+Scope notes that affect how these results should be read are in
+[`results/final/FINAL_RESULTS.md`](results/final/FINAL_RESULTS.md) and
+[`results/final/SUBMISSION_AUDIT.md`](results/final/SUBMISSION_AUDIT.md). They
+cover metric scale (per-window mean vs. pooled), detector wiring and
+River-version behaviour, and timing non-determinism.
+
+---
+
+## The RAPT method (paper Section IV)
+
+RAPT sits between the stream and a soft-voting ensemble (random forest + extra
+trees, 50 trees each, depth 7) and makes **one decision per regime boundary**,
+under a strict prequential order of *predict → evaluate → adapt*.
+
+| Component | Behaviour |
+|---|---|
+| Repository | One immutable checkpoint per regime id: fitted ensemble, soft-voting weights, timestamps. Reuse retrieves the checkpoint by reference. |
+| Matching | By regime identifier. An optional fingerprint-similarity gate can decline reuse when a recurring regime looks different. |
+| Transfer | The retrieved ensemble becomes active. Weights are recalibrated on the last ≤ 50 buffered observations (skipped below 20). |
+| Novel regime | Train a new policy from the class-anchored buffer and store it. |
+| Monitoring / refresh | Absolute floor rule or relative-degradation rule. A refresh refits the policy and replaces its checkpoint. |
+| RAPT-Enhanced | Adds buffer-blended novelty refitting (1500 vs 500 rows) and selective parity refitting of reused policies. |
+
+Implementation: `final/models.py` (classes `RAPT`, `RAPTEnhanced` and the
+ablation variants). All hyper-parameters are set in `final/final.yaml`.
+
+---
+
+## Repository layout
 
 ```
-project_root/
-├── README.md                                    # Project overview and instructions
-├── requirements.txt                              # Core dependencies
+.
+├── Paper_Final/              Final manuscript (manuscript.tex / .pdf, figures, bib)
+├── deliverable/              COMSNETS submission variant (main.tex / .pdf); source of the submission zip
+├── paper/                    Earlier audited draft; still used by results/ revalidation scripts and audit/verify_bib.py
+│
+├── final/                    Single entry point for every paper artefact
+│   ├── run_all.py            → runs all models × seeds × datasets, then every report stage
+│   ├── final.yaml            → the one configuration file (seeds, windows, RAPT hyper-parameters)
+│   ├── models.py             → Frozen, Event-Driven, Full Retraining, RAPT, RAPT-Enhanced, ablations
+│   ├── detectors.py          → ADWIN, Page-Hinkley, EDDM, ECDD-EWMA baselines
+│   ├── data_loaders.py       → the four streams
+│   └── make_*.py             → tables, figures, LaTeX macros, claim and number audits, submission zip
+│
 ├── experiments/
-│   ├── experiment_1/                            # Experiment 1: Drift Comparison Experiment
-│   │   ├── run_drift_comparison_experiment.py
-│   │   ├── ai4mobile_sample_stream.csv
-│   │   ├── ai4mobile_four_metrics_stream.csv
-│   │   ├── models/
-│   │   ├── plots/
-│   │   ├── metrics/
-│   │   ├── predictions/
-│   │   └── drift_analysis/
-│   ├── experiment_2/                            # Experiment 2: Drift-Aware Bandit (DAB) Model Selection
-│   │   ├── run_experiment2_bandit.py
-│   │   ├── run_experiment2_dab.py
-│   │   ├── run_both_experiments.py
-│   │   ├── generate_experiment2_figures.py
-│   │   ├── experiment2_stationary_dataset.csv
-│   │   ├── unicode_chars.txt
-│   │   ├── experiment2/
-│   │   ├── results/
-│   │   ├── plots/
-│   │   └── experiment_2_figures/
-│   └── experiment_3/                            # Experiment 3: Adaptive Ensembles & Degradation
-│       └── experiment_3a/                       # Experiment 3A: Frozen Model Degradation & Retraining Cost
-│           ├── experiment_3a.py
-│           ├── data/
-│           ├── models/
-│           ├── results/
-│           ├── plots/
-│           └── README.md
-├── docs/
-│   ├── experiment_notes/                        # Detailed architectural and design notes
-│   └── verification_report.md                   # Verification and integrity audit
-├── papers/                                      # Related literature and manuscript drafts
-└── archive/                                     # Archived legacy implementations
-    └── implementation/
+│   ├── exp9/                 5G Campus Network QoS stream (processed data + original runner)
+│   ├── exp9a/                Cross-dataset study: 5G Campus, UGR'16, NordicDat (+ DATASETS.md)
+│   └── exp9b/                5G NR latency: natural drift + controlled covariate / concept / recurring drift
+│
+├── results/
+│   ├── paper_final_run/final/  ← numbers in the paper (tables, stats, figures, raw parquet, audits)
+│   ├── experiment_9b/          ← 9B drift-severity results, figures and tables
+│   ├── experiment_9a*/         ← cross-dataset per-window and per-seed results
+│   ├── final/                  ← revalidation: corrected metrics, mechanism isolation, submission audit
+│   ├── revalidation/, extract/ ← intermediate revalidation passes behind results/final
+│
+├── Final_Experiments/        RAPT efficiency ladder on 5G Campus (source of the ablation design)
+├── audit/                    Validators, bibliography check and audit notes
+├── EXPERIMENT_9B_FINAL_REPORT.md      generated 9B report (do not hand-edit)
+├── EXPERIMENT_9A_9B_FINAL_REPORT.md   generated cross-dataset report
+└── archive/                  Earlier research stages that led to RAPT (not needed to reproduce the paper)
 ```
 
-## Research Overview
+### Paper → artefact map
 
-### Experiment 1 — Baseline Drift Comparison
-- **Focus**: Compares static machine learning models (Random Forest, Extra Trees, Decision Trees) and weighted ensembles under binary stationary vs. full drift conditions.
-- **Dataset**: AI4Mobile streaming network telemetry (5,000 samples, 12 signals, 74 features).
-- **Key finding**: Static models degrade substantially under unmitigated distribution shift; weighted ensembling improves stability.
+| Paper element | Source |
+|---|---|
+| Table I (datasets) | `results/paper_final_run/final/dataset_stats.csv` |
+| Table II (primary comparison and cost) | `table_primary.csv`, `cost_savings.csv`, `latex/tab_primary.tex` |
+| Efficiency ablation (5G Campus) | `table_ablation.csv`, `latex/tab_ablation.tex` |
+| Historical detector comparison | `table_detectors.csv`, `detector_diagnostics.csv` |
+| Statistical analysis | `stats.csv` (seed-level Wilcoxon + moving-block bootstrap) |
+| Cost drivers / trigger behaviour | `cpu_breakdown_components.csv`, `refit_timing.csv`, `rapt_policy_events.csv` |
+| UGR'16 diagnosis | `ugr_*.csv`, `novelty_attribution.csv`, `parity_ablation.csv` |
+| Controlled drift (5G NR) | `results/experiment_9b/`, `EXPERIMENT_9B_FINAL_REPORT.md` |
+| Figures | `final/make_paper_figures.py` → `Paper_Final/figures/`, `deliverable/figures/` |
+| Every number quoted in the text | `numbers.tex`, checked by `paper_number_audit.md` (0 unmatched) |
 
-### Experiment 2 — Drift-Aware Bandit (DAB) Selection
-- **Focus**: Dynamic multi-armed bandit (UCB1 and Discounted UCB) selection between frozen and adaptive models under progressive drift levels (0% to 50%).
-- **Dataset**: 4-KPI streaming telemetry (speed, distance, delay, throughput) with 24 rolling-window features.
-- **Integrity**: Experiment 2 is strictly frozen and preserved with verified SHA-256 integrity hashes.
+---
 
-### Experiment 3A — Frozen Model Degradation & Retraining Cost Under Drift
-- **Focus**: Quantitative empirical foundation establishing degradation patterns across 7 drift conditions and benchmarking cumulative computational retraining costs via process-level `psutil` profiling.
-- **Dataset**: 10,000 raw samples (2,000 initial training + 8,000 post-deployment across 16 sequential evaluation chunks).
-- **Drift Conditions**:
-  - `3A-0`: Stationary Baseline (no drift)
-  - `3A-1`, `3A-2`, `3A-3`: Covariate Drift (Mild, Moderate, Severe shifts in $P(X)$)
-  - `3A-4`, `3A-5`, `3A-6`: Concept Drift (Mild, Moderate, Severe shifts in $P(Y|X)$)
-- **Metrics**: Normalized Wasserstein distance (primary), Kolmogorov-Smirnov statistic, Population Stability Index (PSI).
-- **Resource Monitoring**: Process-level CPU time, wall-clock duration, average/peak CPU %, and memory RSS footprint.
-- **Seeds**: 5 evaluation seeds `[42, 43, 44, 45, 46]` reporting mean $\pm$ standard deviation.
+## Reproducing the paper
 
-## Quick Start
-
-### Installation
 ```bash
-python -m venv venv
-# Windows:
-.\venv\Scripts\activate
-# Linux/macOS:
-source venv/bin/activate
-
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Running Experiments
+**Data.** The 5G Campus and 5G NR streams are committed under
+`experiments/exp9/data/` and `experiments/exp9b/data/`. UGR'16 and NordicDat are
+third-party downloads. See
+[`experiments/exp9a/data/DATASETS.md`](experiments/exp9a/data/DATASETS.md) for
+where to place them.
 
-#### Running Experiment 3A
-```bash
-cd experiments/experiment_3/experiment_3a
-python experiment_3a.py
-```
-This produces:
-- `results/performance_results.csv`
-- `results/resource_results.csv`
-- `results/drift_results.csv`
-- `results/experiment_config.json`
-- 13 publication-quality figures in `plots/`
-- Serialized frozen models and scalers in `models/`
-- Stream dataset artifacts in `data/`
+**Run everything** from the repository root:
 
-#### Running Experiment 2
 ```bash
-cd experiments/experiment_2
-python run_experiment2_bandit.py
+python final/run_all.py --config final.yaml   # all raw results, tables, figures, numbers, audits, 9B, zip
+RAPT_SKIP_9B=1 python final/run_all.py --config final.yaml   # skip the 9B drift-severity suite
 ```
+
+**Validate** the saved results (no model re-run needed):
+
+```bash
+python final/make_paper_number_audit.py --config final.yaml   # every manuscript number traced to a CSV
+python audit/validate_final_run.py                            # 359 claims
+python audit/validate_9b.py
+python audit/validate_phase1_full.py
+```
+
+Predictive metrics are deterministic across runs. Timing columns (`adapt_cpu_s`,
+`runtime_s`, reductions) vary with the machine, so the validators compare them
+with a 15% relative tolerance.
+
+**Build the manuscript:**
+
+```bash
+cd Paper_Final && pdflatex manuscript && pdflatex manuscript
+cd deliverable && pdflatex main && bibtex main && pdflatex main && pdflatex main
+```
+
+### Protocol guarantees
+
+- **Prequential:** each window is predicted before its labels are used to adapt.
+- **No future leakage:** an in-loop assertion plus a post-run check that
+  `max_window_in_buffer < window_idx` (`leakage_check.txt`).
+- **Prefix-only preprocessing:** medians, scaling and target thresholds are fit
+  on the first 20% of windows only.
+- **Identical harness:** every model uses the same base ensemble, class-anchored
+  buffer, capacity and prefix. Only the adaptation mechanism differs.
+
+---
+
+## Research lineage
+
+RAPT grew out of a sequence of earlier experiments, which are kept in
+[`archive/`](archive/README.md) for provenance:
+
+1. Ensemble foundations, drift-aware bandit selection, and frozen-model
+   degradation (Experiments 1–3).
+2. Event-driven retraining and ensemble benchmarks on ToN_IoT (Experiments 4–5).
+3. The RAPT prototype: go/no-go, regime repository, two-tier hybrid, Enhanced
+   Hybrid, and Experiment 8.
+4. The validation history behind the final protocol.
+
+None of the archived code is needed to reproduce the paper.

@@ -4,7 +4,7 @@ Experiment 9A (three telecom datasets) — central configuration.
 Single source of truth for the pilot screening and the full five-seed run.
 Datasets: 5G Campus Network QoS, UGR'16, NordicDat.
 
-Run everything from the "Ensemble Learning for Model Drift Detection" directory.
+Run everything from the repository root.
 """
 
 import os

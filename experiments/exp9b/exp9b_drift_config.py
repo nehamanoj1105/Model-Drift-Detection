@@ -5,7 +5,7 @@ All experimental constants live here. Nothing in the drift runners should hard-c
 seeds, window sizes, drift levels, model names, or directory paths.
 
 Working directory assumption: the repository sub-root
-    "Ensemble Learning for Model Drift Detection"
+    "repository root"
 (the same assumption made by the existing exp9b pipeline).
 """
 
@@ -46,7 +46,7 @@ CONCEPT_DRIFT_FEATURE_COUNT = 6
 # ranked features vary within the source regime, so severities >= 50% saturate here.
 CONCEPT_DRIFT_MAX_AFFECTED = 5
 
-# --- Paths (relative to the "Ensemble Learning for Model Drift Detection" root) ---
+# --- Paths (relative to the repository root) ---
 EXP9B_DIR = os.path.join("experiments", "exp9b")
 STREAM_CSV = os.path.join(EXP9B_DIR, "data", "processed_exp9b_stream.csv")
 STREAM_JSON = os.path.join(EXP9B_DIR, "results", "stream_definition.json")

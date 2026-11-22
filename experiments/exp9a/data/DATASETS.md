@@ -34,7 +34,7 @@ placed under `experiments/exp9a/data/` and re-downloaded on demand.
 
 ## Reproducing
 
-    cd "Ensemble Learning for Model Drift Detection"
+    cd Model-Drift-Detection   # repository root
     python experiments/exp9a/three_dataset_profile.py
     python experiments/exp9a/three_dataset_run.py full
     python experiments/exp9a/three_dataset_figures.py full

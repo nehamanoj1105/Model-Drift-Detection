@@ -232,7 +232,7 @@ trade-off **on this stream**, not that RAPT is generally cheaper and better.
 ## 8. Reproducibility
 
 ```bash
-cd "Ensemble Learning for Model Drift Detection/Final_Experiments"
+cd Final_Experiments
 python run_final.py full      # 5 seeds -> results/raw/{per_window,summary}_full.csv
 python figures.py full        # -> results/figures/*.png
 python tables.py full         # -> results/tables/*

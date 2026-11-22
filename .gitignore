@@ -1,27 +1,25 @@
-﻿__pycache__/
+# Python
+__pycache__/
 *.pyc
+.venv/
+venv/
 
-# Large datasets
+# Large third-party datasets (download instructions: experiments/exp9a/data/DATASETS.md)
 **/exp9/data/*_owd_Packets_with_IATs.csv
-data/ton_iot/Train_Test_datasets.zip
-# Experiment 9A third-party datasets (see experiments/exp9a/data/DATASETS.md)
 **/exp9a/data/ugr16/*.mat
 **/exp9a/data/nordicdat/*.csv
+**/ton_iot/Train_Test_datasets.zip
 
 # LaTeX build artefacts (PDFs are tracked; these are rebuilt on compile)
-**/main.aux
-**/main.blg
-**/manuscript.aux
-**/manuscript.blg
+*.aux
+*.blg
+*.log
+*.out
 *.synctex.gz
 
-# Submission packaging: rebuilt by final/make_submission_zip.py from tracked
-# sources (deliverable/ + 9B figures/tables). Staging dir and zips are derived.
+# Submission packaging: rebuilt by final/make_submission_zip.py
 **/RAPT_COMSNETS_submission/
 **/RAPT_COMSNETS_submission.zip
 **/RAPT_COMSNETS_paper_and_figures.zip
 /RAPT_COMSNETS_audited.zip
 /RAPT_Reuse-Not-Rebuild_COMSNETS.zip
-**/main.log
-**/manuscript.log
-**/run_all.log

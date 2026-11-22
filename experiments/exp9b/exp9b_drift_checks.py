@@ -5,7 +5,7 @@ Each check is executed against the actual constructed streams and the saved raw
 results. The output is written to results/experiment_9b/raw/scientific_checks.txt
 so the protocol claims in the report are backed by reproducible evidence.
 
-Run from the "Ensemble Learning for Model Drift Detection" directory:
+Run from the repository root:
     python experiments/exp9b/exp9b_drift_checks.py
 """
 

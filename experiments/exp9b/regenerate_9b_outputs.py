@@ -3,7 +3,7 @@ Regenerate Experiment 9B drift figures, tables and final report from the saved
 raw results (results/experiment_9b/...). Useful when only the presentation
 layer changes; it performs no model re-evaluation.
 
-Run from the "Ensemble Learning for Model Drift Detection" directory:
+Run from the repository root:
     python experiments/exp9b/regenerate_9b_outputs.py
 """
 

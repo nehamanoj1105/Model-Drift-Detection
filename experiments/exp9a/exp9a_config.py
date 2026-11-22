@@ -37,7 +37,10 @@ MODELS = [
 PROJECT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 # INSECTS recurring-drift source cache (downloaded via river).
-INSECTS_CACHE_CSV = "/home/openhands/river_data/Insects/incremental_reoccurring_balanced.csv"
+INSECTS_CACHE_CSV = os.environ.get(
+    "INSECTS_CSV",
+    os.path.join(os.path.expanduser("~"), "river_data", "Insects",
+                 "incremental_reoccurring_balanced.csv"))
 
 EXP9A_DATA_DIR = os.path.join(PROJECT_DIR, "experiments", "exp9a", "data")
 REVISED_STREAM_CSV = os.path.join(EXP9A_DATA_DIR, "processed_exp9a_stream.csv")

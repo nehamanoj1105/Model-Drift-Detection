@@ -36,7 +36,7 @@ Every quantitative claim in the manuscript is drawn from committed repository
 artifacts, not invented:
 
 - Cross-dataset primary metrics (5G Campus, UGR'16, NordicDat): `experiments/exp9a/`
-  tables and the `Results_Final/` summary.
+  tables and the `archive/stage4_rapt_validation_history/Results_Final/` summary.
 - 5G NR latency natural-drift metrics and detection events: `results/experiment_9b/natural_drift/`.
 - Efficiency ablation (RAPT-Full, Evidence, Floor, Cheap, Incremental): the
   9B efficiency-ablation results and `Results_Final/`.

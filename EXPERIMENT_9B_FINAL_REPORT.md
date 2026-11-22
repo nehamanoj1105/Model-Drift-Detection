@@ -637,7 +637,7 @@ censored for every model because the reversal is permanent — the concept-drift
 recovery numbers are not informative and should not be read as null results.
 
 ## 16. Reproducibility Information
-Run from the `Ensemble Learning for Model Drift Detection` directory. The 9B
+Run from the repository root. The 9B
 drift-severity suite is part of the single paper entry point, so one execution of
 `run_all.py` regenerates every 9B number, table, figure and this report:
 

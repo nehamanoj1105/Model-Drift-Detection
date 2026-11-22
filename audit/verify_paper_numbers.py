@@ -1,6 +1,6 @@
 """Verify every quantitative claim in paper/main.tex against committed artifacts.
 
-Run from the repository sub-root ("Ensemble Learning for Model Drift Detection").
+Run from the repository root.
 Prints a table of PASS/FAIL with the artifact value, the paper value and the delta.
 """
 import os
