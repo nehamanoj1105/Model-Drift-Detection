@@ -20,9 +20,8 @@ baseline, an ablation, or an earlier research stage that led to it (see
 
 ## Key findings
 
-All numbers below come from the single final run in
-`results/paper_final_run/final/` (seeds 42–46, mean over seeds). They are produced
-by `final/run_all.py` and checked by the validators in `audit/`.
+All numbers below come from the final run in `results/paper_final_run/final/`
+(seeds 42–46, mean over seeds).
 
 **Macro-F1 / adaptation CPU (s)** (`table_primary.csv`)
 
@@ -101,16 +100,16 @@ ablation variants). All hyper-parameters are set in `final/final.yaml`.
 ```
 .
 ├── Paper_Final/              Final manuscript (manuscript.tex / .pdf, figures, bib)
-├── deliverable/              COMSNETS submission variant (main.tex / .pdf); source of the submission zip
-├── paper/                    Earlier audited draft; still used by results/ revalidation scripts and audit/verify_bib.py
+├── deliverable/              COMSNETS conference version (main.tex / .pdf)
+├── paper/                    Earlier audited draft
 │
-├── final/                    Single entry point for every paper artefact
-│   ├── run_all.py            → runs all models × seeds × datasets, then every report stage
+├── final/                    RAPT implementation and experiment pipeline
+│   ├── run_all.py            → runs all models × seeds × datasets, then the report stages
 │   ├── final.yaml            → the one configuration file (seeds, windows, RAPT hyper-parameters)
 │   ├── models.py             → Frozen, Event-Driven, Full Retraining, RAPT, RAPT-Enhanced, ablations
 │   ├── detectors.py          → ADWIN, Page-Hinkley, EDDM, ECDD-EWMA baselines
 │   ├── data_loaders.py       → the four streams
-│   └── make_*.py             → tables, figures, LaTeX macros, claim and number audits, submission zip
+│   └── make_*.py             → tables, figures and reports
 │
 ├── experiments/
 │   ├── exp9/                 5G Campus Network QoS stream (processed data + original runner)
@@ -121,74 +120,24 @@ ablation variants). All hyper-parameters are set in `final/final.yaml`.
 │   ├── paper_final_run/final/  ← numbers in the paper (tables, stats, figures, raw parquet, audits)
 │   ├── experiment_9b/          ← 9B drift-severity results, figures and tables
 │   ├── experiment_9a*/         ← cross-dataset per-window and per-seed results
-│   ├── final/                  ← revalidation: corrected metrics, mechanism isolation, submission audit
-│   ├── revalidation/, extract/ ← intermediate revalidation passes behind results/final
+│   ├── final/                  ← revalidation: corrected metrics and mechanism isolation
+│   └── revalidation/, extract/ ← intermediate revalidation passes behind results/final
 │
 ├── Final_Experiments/        RAPT efficiency ladder on 5G Campus (source of the ablation design)
-├── audit/                    Validators, bibliography check and audit notes
+├── audit/                    Result checks and audit notes
 ├── EXPERIMENT_9B_FINAL_REPORT.md      generated 9B report (do not hand-edit)
 ├── EXPERIMENT_9A_9B_FINAL_REPORT.md   generated cross-dataset report
-└── archive/                  Earlier research stages that led to RAPT (not needed to reproduce the paper)
+└── archive/                  Earlier research stages that led to RAPT
+    ├── stage1_ensemble_foundations/     Experiments 1–3
+    ├── stage2_ton_iot_benchmarks/       Experiments 4–5 (ToN_IoT)
+    ├── stage3_rapt_prototype/           RAPT prototype, intermediate versions, Experiment 8
+    ├── stage4_rapt_validation_history/  Earlier result sets corrected by results/final/
+    └── legacy_docs_and_figures/         Original README, early docs, older figures
 ```
-
-### Paper → artefact map
-
-| Paper element | Source |
-|---|---|
-| Table I (datasets) | `results/paper_final_run/final/dataset_stats.csv` |
-| Table II (primary comparison and cost) | `table_primary.csv`, `cost_savings.csv`, `latex/tab_primary.tex` |
-| Efficiency ablation (5G Campus) | `table_ablation.csv`, `latex/tab_ablation.tex` |
-| Historical detector comparison | `table_detectors.csv`, `detector_diagnostics.csv` |
-| Statistical analysis | `stats.csv` (seed-level Wilcoxon + moving-block bootstrap) |
-| Cost drivers / trigger behaviour | `cpu_breakdown_components.csv`, `refit_timing.csv`, `rapt_policy_events.csv` |
-| UGR'16 diagnosis | `ugr_*.csv`, `novelty_attribution.csv`, `parity_ablation.csv` |
-| Controlled drift (5G NR) | `results/experiment_9b/`, `EXPERIMENT_9B_FINAL_REPORT.md` |
-| Figures | `final/make_paper_figures.py` → `Paper_Final/figures/`, `deliverable/figures/` |
-| Every number quoted in the text | `numbers.tex`, checked by `paper_number_audit.md` (0 unmatched) |
 
 ---
 
-## Reproducing the paper
-
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-**Data.** The 5G Campus and 5G NR streams are committed under
-`experiments/exp9/data/` and `experiments/exp9b/data/`. UGR'16 and NordicDat are
-third-party downloads. See
-[`experiments/exp9a/data/DATASETS.md`](experiments/exp9a/data/DATASETS.md) for
-where to place them.
-
-**Run everything** from the repository root:
-
-```bash
-python final/run_all.py --config final.yaml   # all raw results, tables, figures, numbers, audits, 9B, zip
-RAPT_SKIP_9B=1 python final/run_all.py --config final.yaml   # skip the 9B drift-severity suite
-```
-
-**Validate** the saved results (no model re-run needed):
-
-```bash
-python final/make_paper_number_audit.py --config final.yaml   # every manuscript number traced to a CSV
-python audit/validate_final_run.py                            # 359 claims
-python audit/validate_9b.py
-python audit/validate_phase1_full.py
-```
-
-Predictive metrics are deterministic across runs. Timing columns (`adapt_cpu_s`,
-`runtime_s`, reductions) vary with the machine, so the validators compare them
-with a 15% relative tolerance.
-
-**Build the manuscript:**
-
-```bash
-cd Paper_Final && pdflatex manuscript && pdflatex manuscript
-cd deliverable && pdflatex main && bibtex main && pdflatex main && pdflatex main
-```
-
-### Protocol guarantees
+## Evaluation protocol
 
 - **Prequential:** each window is predicted before its labels are used to adapt.
 - **No future leakage:** an in-loop assertion plus a post-run check that
@@ -203,7 +152,7 @@ cd deliverable && pdflatex main && bibtex main && pdflatex main && pdflatex main
 ## Research lineage
 
 RAPT grew out of a sequence of earlier experiments, which are kept in
-[`archive/`](archive/README.md) for provenance:
+[`archive/`](archive/README.md):
 
 1. Ensemble foundations, drift-aware bandit selection, and frozen-model
    degradation (Experiments 1–3).
@@ -212,4 +161,4 @@ RAPT grew out of a sequence of earlier experiments, which are kept in
    Hybrid, and Experiment 8.
 4. The validation history behind the final protocol.
 
-None of the archived code is needed to reproduce the paper.
+The archived code is kept as it was and is not maintained.
